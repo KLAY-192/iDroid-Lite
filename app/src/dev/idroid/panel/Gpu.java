@@ -520,7 +520,27 @@ final class Gpu {
         return order;
     }
 
+    /**
+     * The OUKITEL C57 Pro target reported for this port uses a PowerVR GE8322.
+     * Turnip is a Qualcomm Adreno Vulkan driver and must never be loaded on this
+     * target. PanVK is likewise only valid with its Mali kbase kernel interface.
+     * Keep the system Vulkan driver as the only hardware-driver candidate; if it
+     * cannot meet the runtime floor, the existing explicit CPU-rendering choice
+     * remains the honest fallback.
+     */
+    static boolean isKnownPowerVrTarget(String manufacturer, String model) {
+        String m = (manufacturer == null ? "" : manufacturer).toLowerCase(java.util.Locale.ROOT);
+        String d = (model == null ? "" : model).toLowerCase(java.util.Locale.ROOT);
+        return m.contains("oukitel") && d.contains("c57") && d.contains("pro");
+    }
+
+    /** Bundled Mesa drivers are vendor/kernel-interface specific, not interchangeable. */
+    static boolean allowsBundledDriver(String manufacturer, String model, Driver driver) {
+        return driver == Driver.SYSTEM || !isKnownPowerVrTarget(manufacturer, model);
+    }
+
     private static boolean hasDriver(Context c, Driver drv) {
+        if (!allowsBundledDriver(Build.MANUFACTURER, Build.MODEL, drv)) return false;
         if (drv == Driver.SYSTEM) return true;
         File libs = new File(c.getApplicationInfo().nativeLibraryDir);
         if (!new File(libs, SHIM).exists()) return false;
