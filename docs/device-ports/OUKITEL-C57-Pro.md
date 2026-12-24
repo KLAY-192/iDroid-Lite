@@ -54,6 +54,22 @@ The by-name partition directories were not visible to Termux. Therefore the foll
 
 The fingerprint `OUKITEL/C57_Pro_EEA/C57_Pro:14/UP1A.231005.010/20260112:user/release-keys` identifies the product build but does not reveal those missing artifacts.
 
+## Exact firmware package located (not yet inspected)
+
+A third-party firmware index currently lists the exact product/build string reported by the handset:
+- Package name: `OUKITEL_C57_Pro_EEA_14.0_V10_20260112.rar`
+- Listed size: 2.63 GB
+- Listing date shown by the index: 2026-02-26
+- Listing: https://support.halabtech.com/index.php?a=downloads&b=folder&id=192030
+
+This is a third-party listing, not an official OUKITEL download endpoint. The archive itself has **not** been downloaded, authenticated, or inspected in this investigation. The listing does not disclose whether the RAR contains a PAC image, separate boot/vendor_boot images, or a kernel source bundle. Do not flash firmware obtained from an unverified mirror.
+
+A read-only helper, [inspect-c57-firmware.py](../../tools/inspect-c57-firmware.py), has been added. On a trusted local copy of the archive, it uses 7-Zip's listing mode to report candidate image/metadata filenames and sizes; it does not extract files or communicate with the phone. The helper can establish only what filenames are present at the archive's top level, not whether their contents are valid or device-compatible.
+
+## Kernel release string is not a unique board identifier
+
+The reported kernel release string `5.15.123-android13-8-00042-g3c19baf38bc8-ab11190960` also appears in public device records for unrelated Qualcomm and Unisoc devices. For example, a public record for an ACE BUZZ 6 Prime reports the same broad SC9863A family and a `s9863a1h10_go` platform, while other records with the same kernel release identify entirely different SoCs. Therefore the kernel release suffix alone cannot identify the C57 Pro kernel source, DTB, or board revision. It must not be used as a kernel download/build selector.
+
 ## Public platform reference (not a compatible port)
 
 A public FOXXD A67L device-tree repository documents a *different* SC9863A handset with Android 14 and a 5.15 GKI kernel. Its documentation reports a vendor DTB compatible with `sprd,sp9863a-1h10` and `sprd,sc9863a`, and describes boot/vendor_boot images. This is useful as a platform research reference only; it does not establish that the C57 Pro uses the same board design, panel, storage, power tree, modem, or boot layout. Do not copy its DTB, recovery, partition map, or images to the C57 Pro.
@@ -98,6 +114,6 @@ Even if these pieces are obtained, this would be a substantial new platform port
 
 ## Next engineering milestone
 
-The unprivileged inventory has identified the firmware and kernel family, but did not expose the DTB identity or partition layout. The next engineering task is to locate an exact C57 Pro EEA V10 firmware package and determine whether its boot/vendor_boot metadata and kernel source are publicly available. Until a matching kernel/DTB and boot chain are verified, no C57 Pro standalone image can be built responsibly.
+The unprivileged inventory has identified the exact product firmware label and kernel family. A third-party index lists the matching V10 archive, but the archive has not yet been inspected. The next engineering task is to obtain a trusted local copy and inspect its archive listing for PAC/boot/vendor_boot/DTB artifacts, then verify any extracted metadata against the handset. The matching kernel source, device-specific DTB, and boot-chain layout remain unverified. Until those are established, no C57 Pro standalone image can be built responsibly.
 
 Current conclusion: **not yet demonstrated feasible; no standalone image or device-tested build exists.**
