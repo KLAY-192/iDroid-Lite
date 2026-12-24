@@ -37,7 +37,7 @@ Do not infer board identity, partition layout, bootloader state, or kernel compa
 
 ## Public source findings
 
-Public device specifications identify the C57 Pro as an OUKITEL phone using the Unisoc SC9863A and IMG8322/PowerVR GE8322, with Android 14 and 4 GB RAM. This corroborates the reported platform, but does not identify the exact board revision or its boot configuration ([device specifications](https://ds.gtgroup.dev/specs/oukitel/c57-pro), [Notebookcheck](https://www.notebookcheck.com/Oukitel-C-Serie.206356.0.html)).
+OUKITEL's official C57 Pro specifications identify the SoC as Unisoc SC9863A, the GPU as PowerVR GE8322, the OS as Android 14, and memory as 4 GB RAM + 128 GB storage ([official specifications](https://oukitel.com/pages/oukitel-c57-pro-specs)). This confirms the product-level platform, but does not identify the exact board revision, board codename, or boot configuration. Independent device listings also identify the GPU as IMG8322 ([Notebookcheck](https://www.notebookcheck.net/Oukitel-C57-Pro.916029.0.html)).
 
 Upstream Linux contains a generic `sc9863a.dtsi` SoC description and a separate reference-board file, `sp9863a-1h10.dts` ([SoC description](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sc9863a.dtsi), [reference board](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sp9863a-1h10.dts)). That is useful SoC-level groundwork, but it is not evidence that the C57 Pro uses the SP9863A-1H10 board or that its display, storage, modem, power and boot chain are supported by that device tree.
 
