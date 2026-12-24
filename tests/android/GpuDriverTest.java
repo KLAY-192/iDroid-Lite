@@ -133,6 +133,25 @@ public class GpuDriverTest {
         }
     }
 
+    private static void checkKnownPowerVrPolicy() {
+        if (!Gpu.isKnownPowerVrTarget("OUKITEL", "C57 Pro")
+                || !Gpu.isKnownPowerVrTarget("oukitel", "c57 pro"))
+            throw new AssertionError("C57 Pro identity must be case-insensitive");
+        if (Gpu.isKnownPowerVrTarget("OUKITEL", "C57")
+                || Gpu.isKnownPowerVrTarget("Unisoc", "C57 Pro")
+                || Gpu.isKnownPowerVrTarget(null, null))
+            throw new AssertionError("do not classify unrelated or unknown devices as C57 Pro");
+
+        if (!Gpu.allowsBundledDriver("OUKITEL", "C57 Pro", Gpu.Driver.SYSTEM))
+            throw new AssertionError("keep the phone's own system Vulkan driver available");
+        if (Gpu.allowsBundledDriver("OUKITEL", "C57 Pro", Gpu.Driver.TURNIP)
+                || Gpu.allowsBundledDriver("OUKITEL", "C57 Pro", Gpu.Driver.PANVK))
+            throw new AssertionError("do not offer Adreno/Mali bundled drivers to PowerVR C57 Pro");
+        if (!Gpu.allowsBundledDriver("Google", "Pixel 8", Gpu.Driver.TURNIP)
+                || !Gpu.allowsBundledDriver("Samsung", "Galaxy", Gpu.Driver.PANVK))
+            throw new AssertionError("do not block bundled drivers on unrelated devices");
+    }
+
     private static void checkDriverPolicy() {
         File host = new File("libs", Gpu.HOST);
         for (Gpu.TurnipMode mode : Gpu.TurnipMode.values()) {
@@ -500,6 +519,7 @@ public class GpuDriverTest {
     }
 
     public static void main(String[] args) throws Exception {
+        checkKnownPowerVrPolicy();
         checkDriverPolicy();
         checkProbeMessages();
         checkAttempts();
