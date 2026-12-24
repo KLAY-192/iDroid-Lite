@@ -69,3 +69,12 @@ The attempted property and sysfs reads were limited to device/build identity, ke
 ## Current conclusion
 
 The handset's SoC family, product variant, firmware build, ABI, kernel release, and boot-lock state are now substantially better identified. However, the exact C57 Pro board compatible string, kernel source/config, DTB, boot-chain layout, and partition map remain unavailable from the unprivileged capture. A standalone bootable port is still **not demonstrated feasible**.
+
+
+## Firmware package lead added after the handset capture
+
+A third-party index lists `OUKITEL_C57_Pro_EEA_14.0_V10_20260112.rar` at 2.63 GB (listing date 2026-02-26): https://support.halabtech.com/index.php?a=downloads&b=folder&id=192030. This is a listing only; the archive has not been downloaded or authenticated. Its internal files and any PAC/boot/vendor_boot/DTB contents are unknown.
+
+The kernel release string captured by `uname -a` is not a unique board identifier: the same release string appears in public records for unrelated SoCs and devices. Do not infer the C57 Pro's DTB or source tree from that suffix.
+
+The repository now includes `tools/inspect-c57-firmware.py`, a local read-only 7-Zip listing helper. It reports candidate image/metadata filenames and sizes without extracting the archive or accessing the phone.
