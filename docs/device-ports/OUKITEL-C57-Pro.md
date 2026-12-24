@@ -16,32 +16,53 @@ The current repository runs iOS user space on top of a Linux kernel supplied by 
 
 Therefore, changing the APK packaging or relaxing the GPU check cannot turn this repository into a standalone OS.
 
-## C57 Pro facts currently available
+## Confirmed C57 Pro identity
 
-| Item | Current evidence | Status |
-| --- | --- | --- |
-| Product | OUKITEL C57 Pro | User-provided target |
-| RAM | 4 GB | Previously reported; verify on-device |
-| Android version | Android 14 | Previously reported; verify on-device |
-| GPU | PowerVR Rogue GE8322 | Confirmed by the supplied iDroid log |
-| SoC | Unisoc SC9863A | Previously reported; verify exact board variant |
-| CPU ABI / supported ISA | Not yet collected | Unknown |
-| Board codename / DT compatible strings | Not yet collected | Unknown |
-| Bootloader unlock state | Not yet collected | Unknown |
-| Boot image / vendor boot layout | Not yet collected | Unknown |
-| Kernel version and config | Not yet collected | Unknown |
-| Vendor kernel source and device tree | Not yet located/verified | Unknown |
-| Verified Vulkan capabilities | Supplied log shows required features missing | Current GPU path rejected |
+The owner supplied a read-only Termux inventory for the handset. The observed values are recorded in [C57-Pro-inventory.md](C57-Pro-inventory.md). Key identifiers:
 
-Do not infer board identity, partition layout, bootloader state, or kernel compatibility from the marketing model name alone. Variants can differ.
+| Item | Observed value |
+| --- | --- |
+| Product | OUKITEL C57 Pro EEA |
+| Product device | `C57_Pro` |
+| Firmware | `OUKITEL_C57_Pro_EEA_14.0_V10_20260112` |
+| SoC | Unisoc / Spreadtrum SC9863A |
+| Board property | `s9863a1h10` |
+| Platform | `sp9863a` |
+| Android userspace | Android 14 / API 34 |
+| Vendor SDK | 33 |
+| Kernel release | `5.15.123-android13-8-00042-g3c19baf38bc8-ab11190960` |
+| ABI | `arm64-v8a` |
+| RAM visible to userspace | 3,902,284 kB |
+| GPU | PowerVR GE8322 (product-level identification) |
+| Boot slot | `_b` |
+| Verified Boot | `green` |
+| Bootloader lock property | `1` |
 
-## Public source findings
+The Android 14 userspace / Android 13 vendor SDK / android13-labelled 5.15 kernel combination must be preserved when matching vendor interfaces and kernel sources. Do not select a kernel branch from the Android version alone.
 
-OUKITEL's official C57 Pro specifications identify the SoC as Unisoc SC9863A, the GPU as PowerVR GE8322, the OS as Android 14, and memory as 4 GB RAM + 128 GB storage ([official specifications](https://oukitel.com/pages/oukitel-c57-pro-specs)). This confirms the product-level platform, but does not identify the exact board revision, board codename, or boot configuration. Independent device listings also identify the GPU as IMG8322 ([Notebookcheck](https://www.notebookcheck.net/Oukitel-C57-Pro.916029.0.html)).
+## Device-tree and kernel evidence gaps
 
-Upstream Linux contains a generic `sc9863a.dtsi` SoC description and a separate reference-board file, `sp9863a-1h10.dts` ([SoC description](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sc9863a.dtsi), [reference board](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sp9863a-1h10.dts)). That is useful SoC-level groundwork, but it is not evidence that the C57 Pro uses the SP9863A-1H10 board or that its display, storage, modem, power and boot chain are supported by that device tree.
+Termux could see the device-tree directory symlink but could not read its `model`, `compatible`, or `chosen/bootargs` files. Directory listing did not expose its entries. `/proc/version` and `/proc/config.gz` were also inaccessible to the unprivileged Termux process. The kernel release remains available from the earlier `uname -a` capture.
 
-No C57 Pro-specific board device tree, matching kernel configuration/source package, or verified boot-chain information has been established by this investigation. The port remains blocked on exact-device identification.
+The by-name partition directories were not visible to Termux. Therefore the following remain unknown:
+
+- Exact DTB `model` and `compatible` strings for this handset.
+- C57 Pro-specific kernel source, defconfig, config, and source commit.
+- Boot image header/version and whether the DTB is in boot or vendor_boot.
+- Physical and logical partition layout.
+- Verified boot / bootloader procedures supported by the exact product variant.
+
+The fingerprint `OUKITEL/C57_Pro_EEA/C57_Pro:14/UP1A.231005.010/20260112:user/release-keys` identifies the product build but does not reveal those missing artifacts.
+
+## Public platform reference (not a compatible port)
+
+A public FOXXD A67L device-tree repository documents a *different* SC9863A handset with Android 14 and a 5.15 GKI kernel. Its documentation reports a vendor DTB compatible with `sprd,sp9863a-1h10` and `sprd,sc9863a`, and describes boot/vendor_boot images. This is useful as a platform research reference only; it does not establish that the C57 Pro uses the same board design, panel, storage, power tree, modem, or boot layout. Do not copy its DTB, recovery, partition map, or images to the C57 Pro.
+
+Reference: https://github.com/1ndevelopment/TWRP_A67L_device_tree
+
+Upstream Linux also has generic SC9863A SoC and SP9863A-1H10 reference-board DTS files. Those are not C57 Pro-specific evidence:
+- https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sc9863a.dtsi
+- https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sp9863a-1h10.dts
 
 ## Confirmed graphics blocker
 
@@ -77,6 +98,6 @@ Even if these pieces are obtained, this would be a substantial new platform port
 
 ## Next engineering milestone
 
-Collect a read-only hardware inventory from the target phone and identify the exact board/kernel combination. Then make a go/no-go decision on whether a standalone Linux host is technically possible for this variant.
+The unprivileged inventory has identified the firmware and kernel family, but did not expose the DTB identity or partition layout. The next engineering task is to locate an exact C57 Pro EEA V10 firmware package and determine whether its boot/vendor_boot metadata and kernel source are publicly available. Until a matching kernel/DTB and boot chain are verified, no C57 Pro standalone image can be built responsibly.
 
-Until those facts are available, the honest status is **not yet demonstrated feasible**; no C57 Pro standalone image is being claimed.
+Current conclusion: **not yet demonstrated feasible; no standalone image or device-tested build exists.**
