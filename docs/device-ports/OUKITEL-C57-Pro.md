@@ -35,6 +35,14 @@ Therefore, changing the APK packaging or relaxing the GPU check cannot turn this
 
 Do not infer board identity, partition layout, bootloader state, or kernel compatibility from the marketing model name alone. Variants can differ.
 
+## Public source findings
+
+Public device specifications identify the C57 Pro as an OUKITEL phone using the Unisoc SC9863A and IMG8322/PowerVR GE8322, with Android 14 and 4 GB RAM. This corroborates the reported platform, but does not identify the exact board revision or its boot configuration ([device specifications](https://ds.gtgroup.dev/specs/oukitel/c57-pro), [Notebookcheck](https://www.notebookcheck.com/Oukitel-C-Serie.206356.0.html)).
+
+Upstream Linux contains a generic `sc9863a.dtsi` SoC description and a separate reference-board file, `sp9863a-1h10.dts` ([SoC description](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sc9863a.dtsi), [reference board](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/sprd/sp9863a-1h10.dts)). That is useful SoC-level groundwork, but it is not evidence that the C57 Pro uses the SP9863A-1H10 board or that its display, storage, modem, power and boot chain are supported by that device tree.
+
+No C57 Pro-specific board device tree, matching kernel configuration/source package, or verified boot-chain information has been established by this investigation. The port remains blocked on exact-device identification.
+
 ## Confirmed graphics blocker
 
 The supplied log reports that the PowerVR Rogue GE8322 driver lacks `VK_EXT_line_rasterization` and multiple Vulkan 1.2 descriptor-indexing features required by the current `metal2vulkan` runtime. The GPU host then exits with status 5.
