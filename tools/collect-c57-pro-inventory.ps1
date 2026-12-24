@@ -41,10 +41,13 @@ $properties = @(
     "ro.product.model",
     "ro.product.device",
     "ro.product.name",
+    "ro.product.board",
     "ro.board.platform",
     "ro.hardware",
     "ro.boot.hardware",
     "ro.boot.board_id",
+    "ro.boot.hardware.sku",
+    "ro.boot.product.hardware.sku",
     "ro.bootloader",
     "ro.build.version.release",
     "ro.build.version.sdk",
@@ -89,7 +92,7 @@ $lines.Add("")
 $lines.Add("=== GPU / graphics properties ===")
 $lines.Add("EGL vendor: $(Read-DeviceValue 'getprop ro.hardware.egl')")
 $lines.Add("Vulkan implementation: $(Read-DeviceValue 'getprop ro.hardware.vulkan')")
-$lines.Add("GPU sysfs names: $(Read-DeviceValue 'ls -1 /sys/class/kgsl 2>/dev/null; ls -1 /sys/class/misc 2>/dev/null | grep -iE "mali|gpu|pvrsrv"')")
+$lines.Add("GPU sysfs class entries: $(Read-DeviceValue 'ls -1 /sys/class/kgsl 2>/dev/null; ls -1 /sys/class/misc 2>/dev/null')")
 
 $lines.Add("")
 $lines.Add("=== End of report ===")
