@@ -534,10 +534,14 @@ final class Gpu {
         return m.contains("oukitel") && d.contains("c57") && d.contains("pro");
     }
 
+    /** Bundled Mesa drivers are vendor/kernel-interface specific, not interchangeable. */
+    static boolean allowsBundledDriver(String manufacturer, String model, Driver driver) {
+        return driver == Driver.SYSTEM || !isKnownPowerVrTarget(manufacturer, model);
+    }
+
     private static boolean hasDriver(Context c, Driver drv) {
+        if (!allowsBundledDriver(Build.MANUFACTURER, Build.MODEL, drv)) return false;
         if (drv == Driver.SYSTEM) return true;
-        if (drv == Driver.TURNIP && isKnownPowerVrTarget(Build.MANUFACTURER, Build.MODEL))
-            return false;
         File libs = new File(c.getApplicationInfo().nativeLibraryDir);
         if (!new File(libs, SHIM).exists()) return false;
         String lib = drv == Driver.PANVK ? PANVK : TURNIP;
